@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: elfeth-smart-card
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/config
+    envVars:
+      - key: SHOP_NAME
+        value: الفتح - El feth
+      - key: SHOP_SUBTITLE
+        value: بطاقة الزبائن المميزين
+      - key: SHOP_OFFER_TEXT
+        value: أولوية العروض الحصرية + كل جديد مباشرة
+      - key: CARD_BG_COLOR
+        value: "#0F172A"
+      - key: CARD_ACCENT_COLOR
+        value: "#F58A00"
+      - key: SHOP_PHONE
+        sync: false
+      - key: SHOP_WHATSAPP
+        sync: false
+      - key: BASE_URL
+        sync: false
+      - key: GOOGLE_SHEETS_WEBHOOK_URL
+        sync: false
