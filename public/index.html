@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0F172A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="/logo-elfeth.png" />
+  <link rel="apple-touch-icon" href="/logo-elfeth.png" />
+  <title>الفتح - El feth | البطاقة الذكية</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="brand-header">
+      <div class="brand-logo-wrap">
+        <img src="/logo-elfeth.png" alt="شعار الفتح - El feth" />
+      </div>
+      <div class="brand-badge">✨ بطاقة الزبون الذكية</div>
+      <h1 id="shopName">الفتح - El feth</h1>
+      <p id="shopSubtitle">سجّل رقمك ليصلك كل جديد وعروضنا الحصرية</p>
+    </header>
+
+    <!-- شاشة التسجيل -->
+    <section id="registerView" class="panel">
+      <div class="offer-banner">
+        <span class="offer-icon">🎁</span>
+        <span id="offerText">أولوية العروض الحصرية + كل جديد مباشرة</span>
+      </div>
+
+      <div id="errorBox" class="error-box" role="alert"></div>
+
+      <form id="registerForm" novalidate>
+        <div class="form-group">
+          <label for="customerName">الاسم الكامل</label>
+          <input
+            id="customerName"
+            name="name"
+            type="text"
+            autocomplete="name"
+            placeholder="مثال: محمد أمين"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="customerPhone">رقم الهاتف (واتساب / SMS)</label>
+          <input
+            id="customerPhone"
+            name="phone"
+            type="tel"
+            inputmode="tel"
+            autocomplete="tel"
+            placeholder="0550 12 34 56"
+            required
+          />
+          <span class="hint">نستعمل رقمك فقط لإرسال التخفيضات والمنتجات الجديدة.</span>
+        </div>
+
+        <button id="submitBtn" type="submit" class="btn btn-primary">
+          <span>احصل على بطاقتك الذكية</span>
+          <span>←</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- شاشة البطاقة الرقمية ومحفظة الهاتف -->
+    <section id="cardView" class="panel hidden">
+      <div id="welcomeStatus" class="brand-badge" style="width: 100%; justify-content: center; margin-bottom: 14px;">
+        ✅ تم تسجيلك بنجاح! هذه بطاقتك الرقمية
+      </div>
+
+      <article class="pass-card" id="digitalPassCard">
+        <div class="pass-top">
+          <div class="pass-brand-row">
+            <img src="/logo-elfeth.png" alt="الفتح" class="pass-mini-logo" />
+            <div>
+              <div class="pass-shop" id="cardShopName">الفتح - El feth</div>
+              <div class="pass-sub" id="cardShopSub">بطاقة الزبائن المميزين</div>
+            </div>
+          </div>
+          <span class="pass-chip">VIP</span>
+        </div>
+
+        <div class="pass-fields">
+          <div>
+            <span class="pass-label">اسم الزبون</span>
+            <span class="pass-value" id="cardMemberName">—</span>
+          </div>
+          <div>
+            <span class="pass-label">رقم الهاتف</span>
+            <span class="pass-value" id="cardMemberPhone" dir="ltr" style="display:inline-block;">—</span>
+          </div>
+        </div>
+
+        <div class="pass-qr-wrap">
+          <img id="memberQrImg" src="" alt="QR Code" />
+          <div class="pass-code-text" id="cardMemberId">VIP-000000</div>
+        </div>
+      </article>
+
+      <div class="actions-stack">
+        <!-- زر المحفظة الذكي حسب نوع الهاتف -->
+        <button id="walletPrimaryBtn" type="button" class="btn btn-wallet">
+          <span id="walletBtnIcon">🪪</span>
+          <span id="walletBtnText">إضافة إلى محفظة الهاتف</span>
+        </button>
+
+        <!-- زر تثبيت PWA للشاشة الرئيسية -->
+        <button id="installPwaBtn" type="button" class="btn btn-secondary hidden">
+          <span>📲</span>
+          <span>تثبيت البطاقة على شاشة الهاتف</span>
+        </button>
+
+        <!-- حفظ رقم المحل في جهات الاتصال (آيفون + أندرويد) -->
+        <a id="vcardBtn" href="/api/vcard" class="btn btn-secondary">
+          <span>📇</span>
+          <span>حفظ رقم المحل في جهات الاتصال</span>
+        </a>
+
+        <!-- تواصل سريع عبر واتساب -->
+        <a id="whatsappBtn" href="#" target="_blank" rel="noopener" class="btn btn-whatsapp hidden">
+          <span>💬</span>
+          <span>راسلنا على واتساب</span>
+        </a>
+      </div>
+
+      <div id="walletNotice" class="notice-box"></div>
+
+      <button id="resetBtn" type="button" class="text-link-btn">
+        تسجيل رقم هاتف آخر
+      </button>
+    </section>
+
+    <footer class="footer-links">
+      <a href="/studio">🖨️ استوديو بطاقة لاكاس (QR + NFC)</a>
+    </footer>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

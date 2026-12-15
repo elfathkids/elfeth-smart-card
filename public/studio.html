@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>استوديو بطاقة لاكاس | QR + NFC</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
+
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Cairo', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 16px 48px;
+      line-height: 1.6;
+    }
+
+    .page {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar h1 { font-size: 1.5rem; font-weight: 800; }
+    .topbar p { color: var(--muted); font-size: 0.9rem; }
+
+    .btn-link {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+      padding: 9px 16px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .status-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .status-pill {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+    }
+
+    .badge-ok { color: #34d399; font-weight: 700; }
+    .badge-warn { color: #fbbf24; font-weight: 700; }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .card-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .field input, .field select {
+      background: #1e293b;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f58a00, #ea580c);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid var(--border);
+    }
+
+    /* منطقة معاينة البطاقة القابلة للطباعة */
+    .preview-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .print-card {
+      width: 340px;
+      border-radius: 24px;
+      padding: 26px 22px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.55);
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      transition: all 0.2s ease;
+    }
+
+    .print-card.compact {
+      width: 340px;
+      min-height: 214px;
+      display: grid;
+      grid-template-columns: 1fr 124px;
+      gap: 14px;
+      align-items: center;
+      text-align: right;
+      padding: 18px;
+      border-radius: 16px;
+    }
+
+    .theme-elfeth {
+      background: linear-gradient(160deg, #ffffff 0%, #fff7ed 60%, #e0f2fe 100%);
+      color: #0f172a;
+      border: 3px solid #f58a00;
+    }
+
+    .theme-elfeth-dark {
+      background: linear-gradient(155deg, #0f172a 0%, #1e293b 65%, #164e63 100%);
+      color: #ffffff;
+      border: 2px solid #f58a00;
+    }
+
+    .theme-emerald {
+      background: linear-gradient(155deg, #0f172a 0%, #064e3b 100%);
+      color: #ffffff;
+    }
+
+    .theme-obsidian {
+      background: linear-gradient(155deg, #09090b 0%, #1e293b 100%);
+      color: #fef3c7;
+    }
+
+    .theme-light {
+      background: linear-gradient(155deg, #ffffff 0%, #f1f5f9 100%);
+      color: #0f172a;
+      border-color: #cbd5e1;
+    }
+
+    .studio-logo-box {
+      width: 82px;
+      height: 82px;
+      margin: 0 auto 10px;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 6px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+      border: 2px solid rgba(0, 180, 230, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .print-card.compact .studio-logo-box {
+      width: 48px;
+      height: 48px;
+      margin: 0 0 6px;
+      border-radius: 12px;
+      padding: 3px;
+    }
+
+    .studio-logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .nfc-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(245, 138, 0, 0.16);
+      border: 1px solid rgba(245, 138, 0, 0.45);
+      margin-bottom: 10px;
+    }
+
+    .print-card.theme-elfeth .nfc-badge {
+      background: #e0f2fe;
+      border-color: #00b4e6;
+      color: #0369a1;
+    }
+
+    .print-card.theme-light .nfc-badge {
+      background: #ecfdf5;
+      color: #065f46;
+    }
+
+    .card-shop-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .print-card.compact .card-shop-title {
+      font-size: 1.15rem;
+    }
+
+    .card-headline {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      opacity: 0.95;
+    }
+
+    .card-offer {
+      font-size: 0.86rem;
+      opacity: 0.85;
+      margin-bottom: 16px;
+    }
+
+    .print-card.compact .card-offer {
+      font-size: 0.78rem;
+      margin-bottom: 8px;
+    }
+
+    .qr-frame {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 14px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+
+    .print-card.compact .qr-frame {
+      padding: 8px;
+      border-radius: 12px;
+    }
+
+    .qr-frame img {
+      width: 170px;
+      height: 170px;
+      display: block;
+    }
+
+    .print-card.compact .qr-frame img {
+      width: 108px;
+      height: 108px;
+    }
+
+    .card-footer-note {
+      margin-top: 14px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      opacity: 0.85;
+    }
+
+    .nfc-guide {
+      width: 100%;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 20px;
+    }
+
+    .nfc-guide h2 { font-size: 1.05rem; margin-bottom: 10px; }
+    .nfc-guide ol { padding-right: 20px; color: #cbd5e1; font-size: 0.9rem; }
+    .nfc-guide li { margin-bottom: 6px; }
+    .nfc-guide code {
+      background: #1e293b;
+      padding: 2px 7px;
+      border-radius: 6px;
+      color: #6ee7b7;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .no-print { display: none !important; }
+      .workspace { display: block; }
+      .preview-stage { display: flex; justify-content: center; padding-top: 24px; }
+      .print-card { box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="topbar no-print">
+      <div>
+        <h1>🖨️ استوديو بطاقة لاكاس الذكية (QR + NFC)</h1>
+        <p>صمّم بطاقة الكاشير واطبعها أو انسخ رابطها إلى شريحة NFC</p>
+      </div>
+      <a href="/" class="btn-link">معاينة شاشة الزبون ←</a>
+    </div>
+
+    <div class="status-bar no-print">
+      <div class="status-pill">
+        <span>📊 Google Sheets</span>
+        <span id="statusSheets" class="badge-warn">جاري الفحص...</span>
+      </div>
+      <div class="status-pill">
+        <span>🍎 Apple Wallet (.pkpass)</span>
+        <span id="statusApple" class="badge-warn">جاري الفحص...</span>
+      </div>
+      <div class="status-pill">
+        <span>🤖 Google Wallet</span>
+        <span id="statusGoogle" class="badge-warn">جاري الفحص...</span>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <aside class="card-panel no-print">
+        <div class="field">
+          <label for="inputShop">اسم المحل</label>
+          <input id="inputShop" type="text" value="الفتح - El feth" />
+        </div>
+        <div class="field">
+          <label for="inputHeadline">عنوان البطاقة</label>
+          <input id="inputHeadline" type="text" value="امسح الكود أو مرّر هاتفك" />
+        </div>
+        <div class="field">
+          <label for="inputOffer">العرض / الرسالة للزبون</label>
+          <input id="inputOffer" type="text" value="سجّل اسمك ورقمك ليصلك كل جديد وعروضنا الحصرية" />
+        </div>
+        <div class="field">
+          <label for="inputUrl">الرابط الذي يفتح عند المسح (QR و NFC)</label>
+          <input id="inputUrl" type="url" dir="ltr" />
+        </div>
+        <div class="field">
+          <label for="inputFormat">حجم البطاقة للطباعة</label>
+          <select id="inputFormat">
+            <option value="stand">ستاند طاولة لاكاس (عمودي)</option>
+            <option value="compact">بطاقة ذكية أفقية (حجم PVC / NFC)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="inputTheme">لون التصميم</label>
+          <select id="inputTheme">
+            <option value="theme-elfeth">ثيم الفتح الرسمي (أبيض وبرتقالي وأزرق)</option>
+            <option value="theme-elfeth-dark">ثيم الفتح الداكن (كحلي وبرتقالي)</option>
+            <option value="theme-emerald">زمردي فاخر (أخضر داكن)</option>
+            <option value="theme-obsidian">أسود وذهبي ملكي</option>
+            <option value="theme-light">أبيض أنيق للطباعة الاقتصادية</option>
+          </select>
+        </div>
+
+        <div class="btn-row">
+          <button id="printBtn" type="button" class="btn btn-primary">🖨️ طباعة البطاقة / حفظ PDF</button>
+          <a id="downloadQrBtn" href="#" download="cashier-qr.png" class="btn btn-secondary">⬇️ تحميل كود QR بدقة عالية (PNG)</a>
+          <button id="copyUrlBtn" type="button" class="btn btn-secondary">📋 نسخ الرابط لبرمجة NFC</button>
+        </div>
+      </aside>
+
+      <section class="preview-stage">
+        <div id="printCard" class="print-card theme-elfeth">
+          <div class="card-text-col">
+            <div class="studio-logo-box">
+              <img src="/logo-elfeth.png" alt="شعار الفتح - El feth" />
+            </div>
+            <div class="nfc-badge">📶 NFC &bull; QR Code</div>
+            <div class="card-shop-title" id="previewShop">الفتح - El feth</div>
+            <div class="card-headline" id="previewHeadline">امسح الكود أو مرّر هاتفك</div>
+            <div class="card-offer" id="previewOffer">سجّل اسمك ورقمك ليصلك كل جديد وعروضنا الحصرية</div>
+            <div class="card-footer-note">يعمل تلقائياً على الآيفون والأندرويد ✨</div>
+          </div>
+          <div class="qr-frame">
+            <img id="previewQr" src="" alt="Cashier QR Code" />
+          </div>
+        </div>
+
+        <div class="nfc-guide no-print">
+          <h2>📶 كيف تبرمج شريحة NFC لبطاقة لاكاس؟ (في دقيقة واحدة)</h2>
+          <ol>
+            <li>احصل على بطاقة أو ملصق NFC فارغ (نوع <code>NTAG213</code> أو <code>NTAG215</code>).</li>
+            <li>حمّل تطبيق <strong>NFC Tools</strong> المجاني على هاتفك (متوفر على Android و iPhone).</li>
+            <li>افتح التطبيق واختر <strong>Write</strong> &larr; <strong>Add a record</strong> &larr; <strong>URL / URI</strong>.</li>
+            <li>الصق رابط موقعك المنشور: <code id="guideUrl"></code> ثم اضغط <strong>Write</strong> وقرّب البطاقة من الهاتف.</li>
+            <li>عند وضع البطاقة عند لاكاس: أي زبون يقرّب هاتفه (NFC) أو يمسح الكود (QR) ستفتح له شاشة التسجيل فوراً!</li>
+          </ol>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="/studio.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "smart-loyalty-card",
+  "version": "1.0.0",
+  "description": "Smart QR & NFC Cashier Loyalty Card with Google Sheets, Apple Wallet (.pkpass), and Google Wallet support",
+  "main": "src/server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "passkit-generator": "^3.3.2",
+    "qrcode": "^1.5.4"
+  }
+}
