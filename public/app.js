@@ -11,6 +11,7 @@ const state = {
 function detectClientOS() {
   const ua = navigator.userAgent || '';
   if (/iPhone|iPad|iPod/i.test(ua)) return 'ios';
+  if (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1) return 'ios';
   if (/Android/i.test(ua)) return 'android';
   return 'desktop';
 }
@@ -39,7 +40,12 @@ const el = {
   installPwaBtn: document.getElementById('installPwaBtn'),
   whatsappBtn: document.getElementById('whatsappBtn'),
   walletNotice: document.getElementById('walletNotice'),
-  resetBtn: document.getElementById('resetBtn')
+  resetBtn: document.getElementById('resetBtn'),
+  walletModal: document.getElementById('walletModal'),
+  walletModalTitle: document.getElementById('walletModalTitle'),
+  walletModalBody: document.getElementById('walletModalBody'),
+  walletModalSteps: document.getElementById('walletModalSteps'),
+  modalCloseBtn: document.getElementById('modalCloseBtn')
 };
 
 // التقاط حدث تثبيت PWA على أندرويد Chrome
@@ -190,7 +196,11 @@ function configureWalletButton() {
       } else if (caps.appleWalletReady) {
         window.location.href = state.actions.appleWalletUrl;
       } else {
-        showWalletFallbackNotice('افتح الصفحة من هاتف أندرويد أو آيفون لإضافتها مباشرة إلى محفظة الهاتف أو الشاشة الرئيسية.');
+        openWalletModal({
+          title: '🪪 حفظ البطاقة على الهاتف',
+          body: 'لإضافة البطاقة إلى محفظة الهاتف أو الشاشة الرئيسية، افتح هذا الرابط من هاتفك الآيفون أو الأندرويد، أو احفظ جهة اتصال المحل الآن.',
+          stepsHtml: null
+        });
       }
     };
   }
@@ -202,14 +212,32 @@ function configureWalletButton() {
   }
 }
 
-function handleAppleWallet(isReady) {
+async function handleAppleWallet(isReady) {
   if (isReady && state.actions?.appleWalletUrl) {
-    window.location.href = state.actions.appleWalletUrl;
+    const oldText = el.walletBtnText.textContent;
+    el.walletPrimaryBtn.disabled = true;
+    el.walletBtnText.textContent = 'جاري تحضير بطاقة Apple Wallet...';
+    try {
+      const check = await fetch(state.actions.appleWalletUrl, { method: 'HEAD' }).catch(() => null);
+      if (check && check.ok) {
+        window.location.href = state.actions.appleWalletUrl;
+        return;
+      }
+      window.location.href = state.actions.appleWalletUrl;
+    } finally {
+      el.walletPrimaryBtn.disabled = false;
+      el.walletBtnText.textContent = oldText;
+    }
     return;
   }
-  showWalletFallbackNotice(
-    'لإضافة البطاقة للشاشة الرئيسية على الآيفون الآن: اضغط زر المشاركة (⬆️) أسفل متصفح Safari ثم اختر "إضافة إلى الصفحة الرئيسية" (Add to Home Screen). (كما يتطلب Apple Wallet تفعيل شهادة المطور في الخادم).'
-  );
+
+  openWalletModal({
+    title: '🍎 إضافة البطاقة على الآيفون',
+    body: 'ميزة Apple Wallet الرسمية (.pkpass) غير مفعّلة بعد على الخادم (تتطلب شهادة مطور Apple Developer). يمكنك إضافة بطاقة الفتح لشاشة الآيفون الرئيسية مباشرة في خطوتين لتفتح بضغطة واحدة:',
+    stepsHtml:
+      '1️⃣ اضغط على زر <strong>المشاركة (⬆️)</strong> أسفل متصفح Safari.<br>' +
+      '2️⃣ اختر <strong>إضافة إلى الصفحة الرئيسية (Add to Home Screen)</strong> ثم اضغط <strong>إضافة</strong>.'
+  });
 }
 
 function handleGoogleWallet(isReady) {
@@ -221,10 +249,36 @@ function handleGoogleWallet(isReady) {
     triggerPwaInstall();
     return;
   }
-  showWalletFallbackNotice(
-    'لإضافة البطاقة لهاتفك الأندرويد الآن: افتح قائمة المتصفح (⋮) واختر "تثبيت التطبيق" أو "الإضافة إلى الشاشة الرئيسية". (كما يتطلب Google Wallet تفعيل Issuer ID في الخادم).'
-  );
+  openWalletModal({
+    title: '🤖 إضافة البطاقة على الأندرويد',
+    body: 'ميزة Google Wallet الرسمية غير مفعّلة بعد على الخادم (تتطلب Issuer ID و Service Account). يمكنك تثبيت بطاقة الفتح مباشرة على شاشة هاتفك:',
+    stepsHtml:
+      '1️⃣ افتح قائمة المتصفح <strong>(⋮)</strong> أعلى الشاشة.<br>' +
+      '2️⃣ اختر <strong>تثبيت التطبيق</strong> أو <strong>الإضافة إلى الشاشة الرئيسية</strong>.'
+  });
 }
+
+function openWalletModal({ title, body, stepsHtml }) {
+  el.walletModalTitle.textContent = title;
+  el.walletModalBody.textContent = body;
+  if (stepsHtml) {
+    el.walletModalSteps.innerHTML = stepsHtml;
+    el.walletModalSteps.classList.remove('hidden');
+  } else {
+    el.walletModalSteps.classList.add('hidden');
+  }
+  el.walletModal.classList.remove('hidden');
+  showWalletFallbackNotice(body);
+}
+
+function closeWalletModal() {
+  el.walletModal.classList.add('hidden');
+}
+
+el.modalCloseBtn.addEventListener('click', closeWalletModal);
+el.walletModal.addEventListener('click', (e) => {
+  if (e.target === el.walletModal) closeWalletModal();
+});
 
 function showWalletFallbackNotice(text) {
   el.walletNotice.textContent = text;

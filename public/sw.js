@@ -1,4 +1,4 @@
-const CACHE_NAME = 'smart-loyalty-v2';
+const CACHE_NAME = 'smart-loyalty-v3';
 const ASSETS = ['/', '/styles.css', '/app.js', '/manifest.webmanifest', '/logo-elfeth.png'];
 
 self.addEventListener('install', (event) => {

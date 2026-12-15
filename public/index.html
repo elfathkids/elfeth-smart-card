@@ -139,6 +139,19 @@
     </footer>
   </main>
 
+  <!-- نافذة منبثقة واضحة عند الضغط على أزرار المحفظة -->
+  <div id="walletModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="walletModalTitle">
+    <div class="modal-card">
+      <div id="walletModalTitle" class="modal-title">إضافة البطاقة لهاتفك</div>
+      <div id="walletModalBody" class="modal-body"></div>
+      <div id="walletModalSteps" class="modal-steps hidden"></div>
+      <div class="modal-actions">
+        <a id="modalVcardBtn" href="/api/vcard" class="btn btn-primary">📇 حفظ رقم المحل في جهات الاتصال الآن</a>
+        <button id="modalCloseBtn" type="button" class="btn btn-secondary">حسناً، فهمت</button>
+      </div>
+    </div>
+  </div>
+
   <script src="/app.js"></script>
 </body>
 </html>
